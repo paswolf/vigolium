@@ -286,7 +286,10 @@ func runAgentQuery(cmd *cobra.Command, args []string) error {
 	// Create session directory for agent artifacts. Created before engine.Run
 	// so we can tee the stream into {sessionDir}/runtime.log for `vigolium log`.
 	queryAgenticScanUUID := pinnedOrNewUUID(globalScanUUID)
-	projectUUID, _ := resolveProjectUUID()
+	projectUUID, projectErr := resolveProjectUUID()
+	if projectErr != nil {
+		return fmt.Errorf("cannot scope this run to a project: %w", projectErr)
+	}
 	// A pinned UUID that names an earlier run is refused before its session
 	// directory, runtime.log or row can be touched.
 	if !agentDryRun && globalScanUUID != "" {
