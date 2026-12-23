@@ -1067,6 +1067,7 @@ Export database tables and module registry
 | `--severity` | - | string | - | Filter findings by severity (comma-separated: critical,high,medium,low,info) |
 | `--stateless` | `-S` | bool | `false` | Read from --db (a standalone .sqlite or .jsonl export) instead of your project DB; never writes to it |
 | `--to` | - | string | - | Only rows recorded (records by sent_at, findings by found_at, scans by created_at, OAST by interacted_at) at or before this time — 2d, 12h, 30m, today, yesterday, 2026-08-05, "2026-08-05 14:30", or RFC3339; a time without a zone is local, results print in UTC; a bare date covers the whole day (alias: --until) |
+| `--verdict` | - | string | - | Filter findings by lifecycle verdict (comma-separated: draft,triaged,confirmed,false_positive,accepted_risk,fixed) |
 
 ## vigolium extensions
 
