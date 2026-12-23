@@ -33,5 +33,5 @@ Add a section when a tag is cut; keep entries in upstream's style (Added / Fixed
 ### Local workflow (not upstream-bound)
 
 - `justfile` — upstream sync, stack rebase, tagging, patch-series export/verify, PR prep.
-- `scripts/apply-settings.sh` + `scripts/vigolium-settings.env` — reproduce and diff the scan configuration; `scripts/check-findings.fish` — independent re-checks of existing findings; see `scripts/README.md`.
+- `scripts/apply-settings.sh` + `scripts/vigolium-settings.env` — reproduce and diff the scan configuration; `scripts/check-findings.sh` — independent re-checks of existing findings; see `scripts/README.md`.
 - `UPGRADE_PASWOLF.md` — the update procedure. `docs/development/local-agent-pipeline-patches.md` — per-patch rationale and the invariants a rebase must preserve.

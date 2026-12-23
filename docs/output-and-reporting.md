@@ -226,6 +226,7 @@ vigolium export --format fs -o project-export
 ```bash
 vigolium export --only findings,http --format jsonl -o export.jsonl
 vigolium export --format html --severity high,critical -o report.html
+vigolium export --format html --verdict confirmed,triaged -o report.html
 vigolium export --format bundle --scan-uuid <agentic-scan-uuid> \
   -o results.tar.gz
 ```

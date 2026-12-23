@@ -28,6 +28,7 @@ func TestSelectorTyposAreUsageErrors(t *testing.T) {
 		"agent query --provider":     {"agent", "query", "hi", "--provider", "bogus", "-j"},
 		"fuzz --mode":                {"fuzz", srv.URL + "/FUZZ", "-p", "a", "--mode", "bogus", "-j"},
 		"finding --severity in list": {"finding", "--severity", "high,bogus", "-j"},
+		"export --verdict":           {"export", "--verdict", "bogus", "-j"},
 	} {
 		code, out, errOut := st.run(t, args...)
 		if code != 2 || !strings.Contains(out, `"usage_error"`) {

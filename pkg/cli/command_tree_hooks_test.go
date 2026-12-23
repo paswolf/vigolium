@@ -143,7 +143,7 @@ func TestEnumFlagsRejectUnknownValues(t *testing.T) {
 // declares it.
 var requiredEnumFlags = []string{
 	"finding --severity", "finding --sort", "traffic --sort", "db list --severity", "db list --sort",
-	"db export --severity", "db clean --severity", "export --severity", "import --severity",
+	"db export --severity", "db clean --severity", "export --severity", "export --verdict", "import --severity",
 	"replay --sort", "module --type", "module ls --type", "fuzz --mode",
 	"agent query --provider", "agent autopilot --provider",
 }

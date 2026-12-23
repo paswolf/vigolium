@@ -28,6 +28,7 @@ var (
 	topExportExclude      []string
 	topExportOmitResponse bool
 	topExportSearch       string
+	topExportVerdict      string
 	topExportLimit        int
 	topExportTitle        string
 	topExportSeverity     string
@@ -99,6 +100,8 @@ func init() {
 		"URL for the \"Raw Report URL\" button in HTML reports (overrides VIGOLIUM_REPORT_SHARED_URL)")
 	exportCmd.Flags().StringVar(&topExportSeverity, "severity", "",
 		"Filter findings by severity (comma-separated: critical,high,medium,low,info)")
+	exportCmd.Flags().StringVar(&topExportVerdict, "verdict", "",
+		"Filter findings by lifecycle verdict (comma-separated: "+strings.Join(database.FindingStatuses, ",")+")")
 	registerTimeRangeFlags(exportCmd, &topExportFrom, &topExportTo, "rows recorded (records by sent_at, findings by found_at, scans by created_at, OAST by interacted_at)")
 	exportCmd.Flags().BoolVar(&topExportAllProjects, "all-projects", false,
 		"Export every project in the store; by default the export covers the active project (--project-uuid, --project-name, $VIGOLIUM_PROJECT_UUID, the project use file, else the default project)")
@@ -247,6 +250,7 @@ type exportQuery struct {
 	noURLDedup bool
 	search     string
 	severity   []string
+	verdicts   []string
 	limit      int
 	// projectUUID filters every table to one project; "" is the whole store.
 	projectUUID string
@@ -271,9 +275,27 @@ func topExportQuery(projectUUID string) exportQuery {
 	if topExportSeverity != "" {
 		q.severity = strings.Split(strings.ToLower(topExportSeverity), ",")
 	}
+	q.verdicts = splitExportVerdicts(topExportVerdict)
 	// Validated by runExportCmd before any query; a bad value here bounds nothing.
 	q.from, q.to, _ = parseDateRangeFlags(topExportFrom, topExportTo, timeFilterFromLabel, timeFilterToLabel)
 	return q
+}
+
+// splitExportVerdicts parses the comma-separated --verdict value into the
+// canonical lowercase lifecycle statuses. The flag's enum validation rejects
+// unknown values before a query runs; blanks and duplicates are dropped here.
+func splitExportVerdicts(raw string) []string {
+	var out []string
+	seen := make(map[string]bool)
+	for _, token := range strings.Split(raw, ",") {
+		v := strings.ToLower(strings.TrimSpace(token))
+		if v == "" || seen[v] {
+			continue
+		}
+		seen[v] = true
+		out = append(out, v)
+	}
+	return out
 }
 
 // recordFilters are q's row filters for the HTTP-record query builder. They
@@ -1039,8 +1061,9 @@ func printMultiExportSummary(formats []string, items []any, outputs []exportedFi
 }
 
 // exportFS writes the whole DB to a flat <base>-traffic/ + <base>-findings/
-// filesystem tree (the `fs` format). Honors --search, --severity, --limit, and
-// --omit-response; defaults the base to "vigolium" in the cwd when no -o is set.
+// filesystem tree (the `fs` format). Honors --search, --severity, --verdict,
+// --limit, and --omit-response; defaults the base to "vigolium" in the cwd
+// when no -o is set.
 func (r *exportRun) exportFS(ctx context.Context, outputPath string) ([]exportedFile, error) {
 	db, err := r.openDB()
 	if err != nil {
@@ -1050,6 +1073,7 @@ func (r *exportRun) exportFS(ctx context.Context, outputPath string) ([]exported
 	q := topExportQuery(r.projectUUID)
 	filters := q.recordFilters()
 	filters.Severity = q.severity
+	filters.Status = q.verdicts
 	stats, err := writeFSExport(ctx, db, filters, outputPath, fsExportOptions{omitResponse: q.omitResponse})
 	if err != nil {
 		return nil, err
@@ -1348,6 +1372,9 @@ func streamFindings(ctx context.Context, db *database.DB, eq exportQuery, emitIt
 	}
 	if len(eq.severity) > 0 {
 		q = q.Where("LOWER(severity) IN (?)", bun.List(eq.severity))
+	}
+	if len(eq.verdicts) > 0 {
+		q = q.Where("status IN (?)", bun.List(eq.verdicts))
 	}
 	q = eq.limitQuery(eq.timeRange(q, "f.found_at"))
 	rows, err := q.Rows(ctx)

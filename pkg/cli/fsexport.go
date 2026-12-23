@@ -219,6 +219,9 @@ func fsExportFindingsPass(
 		}
 		fq = fq.Where("LOWER(severity) IN (?)", bun.List(sevs))
 	}
+	if len(filters.Status) > 0 {
+		fq = fq.Where("status IN (?)", bun.List(filters.Status))
+	}
 	if term := fsSearchTerm(filters); term != "" {
 		p := database.LikeContains(term)
 		fq = fq.Where(database.WithLikeEscape(

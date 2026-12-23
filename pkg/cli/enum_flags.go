@@ -30,6 +30,7 @@ var closedValueFlags = []closedValueFlag{
 	{"db export", "severity", severityValues, []enumOpt{enumAllowEmpty(), enumCommaList(), enumCaseSensitive()}},
 	{"db clean", "severity", severityValues, []enumOpt{enumAllowEmpty(), enumCommaList(), enumCaseSensitive()}},
 	{"export", "severity", severityValues, []enumOpt{enumAllowEmpty(), enumCommaList(), enumCaseSensitive()}},
+	{"export", "verdict", func() []string { return database.FindingStatuses }, []enumOpt{enumAllowEmpty(), enumCommaList()}},
 	{"import", "severity", severityValues, []enumOpt{enumAllowEmpty(), enumCommaList(), enumCaseSensitive()}},
 
 	{"finding", "sort", func() []string { return database.FindingSortKeys }, []enumOpt{enumAllowEmpty()}},

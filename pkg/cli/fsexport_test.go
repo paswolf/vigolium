@@ -220,6 +220,39 @@ func TestWriteFSExportUUIDBoundsFindings(t *testing.T) {
 	assert.True(t, os.IsNotExist(err), "an unlinked finding's host dir must not be created")
 }
 
+// TestWriteFSExportVerdictFiltersFindings keeps the findings pass in sync with
+// the other export formats' --verdict filter.
+func TestWriteFSExportVerdictFiltersFindings(t *testing.T) {
+	ctx := context.Background()
+	db := newExportTestDB(t)
+	repo := database.NewRepository(db)
+
+	for _, suffix := range []string{"confirmed", "fp"} {
+		seedFindingAndRecord(t, db, database.DefaultProjectUUID, suffix)
+	}
+	findings, _, err := repo.ListFindings(ctx, database.QueryFilters{ProjectUUID: database.DefaultProjectUUID})
+	require.NoError(t, err)
+	for _, f := range findings {
+		status := database.StatusConfirmed
+		if strings.HasSuffix(f.FindingHash, "-fp") {
+			status = database.StatusFalsePositive
+		}
+		require.NoError(t, repo.SetFindingStatus(ctx, database.DefaultProjectUUID, f.ID, status, "", "test"))
+	}
+
+	base := filepath.Join(t.TempDir(), "out")
+	stats, err := writeFSExport(ctx, db,
+		database.QueryFilters{ProjectUUID: database.DefaultProjectUUID, Status: []string{database.StatusConfirmed}},
+		base, fsExportOptions{})
+	require.NoError(t, err)
+	require.Equal(t, 1, stats.Findings)
+
+	var findingsIndex []map[string]any
+	readJSON(t, filepath.Join(base+"-findings", "index.json"), &findingsIndex)
+	require.Len(t, findingsIndex, 1)
+	assert.Equal(t, "mod-confirmed", findingsIndex[0]["module"])
+}
+
 // TestWriteFSExportOmitResponse drops the .resp.* files but keeps .req + index.
 func TestWriteFSExportOmitResponse(t *testing.T) {
 	ctx := context.Background()

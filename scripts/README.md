@@ -54,7 +54,7 @@ Things worth knowing before editing it:
 - `agent.olium.max_tokens` is honored by the Anthropic transports only; an
   OpenAI-compatible provider ignores it.
 
-## check-findings.fish — independent re-check of existing findings
+## check-findings.sh — independent re-check of existing findings
 
 Re-judges findings that are already in the project with a *different* model,
 without re-running the scan. Each finding is triaged alone (`vigolium agent
@@ -62,17 +62,19 @@ triage <id>`) from captured traffic, so a second opinion costs one agent run per
 finding instead of a full scan.
 
 ```bash
-./check-findings.fish                       # dry-run: render one triage prompt
-./check-findings.fish --run --models accounts/fireworks/models/glm-5p3,accounts/fireworks/models/ember-1
-./check-findings.fish --run --ids 9904,9918 --min-severity medium --models <id>
-./check-findings.fish --apply-consensus     # apply what every model agreed on
+./check-findings.sh                       # dry-run: render one triage prompt
+./check-findings.sh --run --models accounts/fireworks/models/glm-5p3,accounts/fireworks/models/ember-1
+./check-findings.sh --run --ids 9904,9918 --min-severity medium --models <id>
+./check-findings.sh --apply-consensus --models <id1>,<id2>  # apply what every model agreed on
 ```
 
-It refuses to check findings with the model that wrote them, skips checks that
-already have a verdict (so re-runs are free), and ends with a verdict-per-model
-table. `--apply-consensus` then batches the agreements into `vigolium finding
-mark` calls: unanimous confirmations, unanimous false positives, and a list of
-disagreements for a human.
+ It refuses to check findings with the model that wrote them, skips checks that
+ already have a verdict (so re-runs are free), and ends with a verdict-per-model
+ table. `--apply-consensus` then batches the agreements into `vigolium finding
+ mark` calls: unanimous confirmations, unanimous false positives, and a list of
+ disagreements for a human. It also prints the `vigolium export --only findings
+ --verdict confirmed,triaged …` command for the findings that survived the
+ re-check.
 
 Discipline it enforces by construction: judging happens from captured traffic
 (`--no-probe` default, `--no-write` default), so a check pass changes nothing

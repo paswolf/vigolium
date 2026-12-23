@@ -279,3 +279,43 @@ func TestMixedExportStillLoadsRecords(t *testing.T) {
 	require.Positive(t, counts.byType["http_record"], "a mixed run lost its records: %v", counts.byType)
 	require.Positive(t, counts.byType["finding"])
 }
+
+// --verdict narrows the findings stream to the named lifecycle statuses, so a
+// report exported after triage can leave out the findings marked false_positive.
+func TestExportHonoursVerdictFilter(t *testing.T) {
+	ctx := context.Background()
+	db := newExportTestDB(t)
+	repo := database.NewRepository(db)
+
+	statuses := map[string]string{
+		"confirmed": database.StatusConfirmed,
+		"triaged":   database.StatusTriaged,
+		"fp":        database.StatusFalsePositive,
+	}
+	for suffix := range statuses {
+		seedFindingAndRecord(t, db, database.DefaultProjectUUID, suffix)
+	}
+	findings, _, err := repo.ListFindings(ctx, database.QueryFilters{ProjectUUID: database.DefaultProjectUUID})
+	require.NoError(t, err)
+	require.Len(t, findings, len(statuses))
+	for _, f := range findings {
+		suffix := strings.TrimPrefix(f.FindingHash, "hash-")
+		require.NoError(t, repo.SetFindingStatus(ctx, database.DefaultProjectUUID, f.ID, statuses[suffix], "", "test"))
+	}
+
+	prev := topExportVerdict
+	t.Cleanup(func() { topExportVerdict = prev })
+	topExportVerdict = "confirmed,triaged"
+
+	items, err := queryExportData(ctx, db, topExportQuery(database.DefaultProjectUUID))
+	require.NoError(t, err)
+	var got []string
+	for _, item := range items {
+		env, ok := item.(exportEnvelope)
+		if !ok || env.Type != "finding" {
+			continue
+		}
+		got = append(got, env.Data.(*database.Finding).FindingHash)
+	}
+	require.ElementsMatch(t, []string{"hash-confirmed", "hash-triaged"}, got)
+}

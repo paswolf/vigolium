@@ -49,6 +49,7 @@ type bundleFilters struct {
 	OmitResponse bool     `json:"omit_response,omitempty"`
 	Search       string   `json:"search,omitempty"`
 	Severity     string   `json:"severity,omitempty"`
+	Verdict      string   `json:"verdict,omitempty"`
 	Limit        int      `json:"limit,omitempty"`
 }
 
@@ -200,6 +201,7 @@ func writeBundleMembers(tw *tar.Writer, root string, items []any, meta output.HT
 			OmitResponse: topExportOmitResponse,
 			Search:       topExportSearch,
 			Severity:     topExportSeverity,
+			Verdict:      topExportVerdict,
 			Limit:        topExportLimit,
 		},
 	}
