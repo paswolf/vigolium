@@ -9,6 +9,13 @@ Sections are named after the tags `just tag` produces (`v<upstream>-paswolf.<n>`
 Add a section when a tag is cut; keep entries in upstream's style (Added / Fixed
 / Changed), one bullet per behaviour a user can observe.
 
+## v0.6.1-paswolf.2 — base `v0.6.1`
+
+### Added
+
+- `vigolium export --verdict <status,...>` filters findings by lifecycle verdict across JSONL, report (HTML/PDF/Markdown), SARIF, CSV, JUnit, bundle and filesystem exports. Use `--verdict confirmed,triaged` to keep findings marked `false_positive` or `accepted_risk` out of a report while leaving their stored history intact.
+- `scripts/check-findings.sh` replaces the fish implementation: independent re-checks of existing findings with one or more models, resumable cached verdicts, a verdict-per-model table, optional `--apply-consensus` status marking, and a recommended `vigolium export` command for the findings that survived the re-check.
+
 ## v0.5.4-paswolf.1 — base `v0.5.4`
 
 ### Added

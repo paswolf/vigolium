@@ -68,13 +68,13 @@ finding instead of a full scan.
 ./check-findings.sh --apply-consensus --models <id1>,<id2>  # apply what every model agreed on
 ```
 
- It refuses to check findings with the model that wrote them, skips checks that
- already have a verdict (so re-runs are free), and ends with a verdict-per-model
- table. `--apply-consensus` then batches the agreements into `vigolium finding
- mark` calls: unanimous confirmations, unanimous false positives, and a list of
- disagreements for a human. It also prints the `vigolium export --only findings
- --verdict confirmed,triaged …` command for the findings that survived the
- re-check.
+It refuses to check findings with the model that wrote them, skips checks that
+already have a verdict (so re-runs are free), and ends with a verdict-per-model
+table. `--apply-consensus` then batches the agreements into `vigolium finding
+mark` calls: unanimous confirmations, unanimous false positives, and a list of
+disagreements for a human. It also prints the `vigolium export --only findings
+--verdict confirmed,triaged …` command for the findings that survived the
+re-check.
 
 Discipline it enforces by construction: judging happens from captured traffic
 (`--no-probe` default, `--no-write` default), so a check pass changes nothing
